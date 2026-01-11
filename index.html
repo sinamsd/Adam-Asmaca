@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adam Asmaca | Pro Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <audio id="snd-wrong" src="ses/kayıp.mp3"></audio>
+    <audio id="snd-last" src="ses/Saat Hızlı Tik-Tak Ses Efekti.mp3"></audio>
+    <audio id="snd-win" src="ses/heh.mp3"></audio>
+    <audio id="snd-bg" src="ses/silly cat.mp3" loop></audio>
+
+    <div id="win-screen" class="fixed inset-0 bg-indigo-900/95 z-[100] flex flex-col items-center justify-center text-white hidden text-center">
+        <h1 class="text-7xl font-black mb-4 animate-bounce text-yellow-400">ŞAMPİYON!</h1>
+        <p id="winner-name" class="text-4xl font-bold mb-8"></p>
+        <button onclick="location.reload()" class="bg-white text-indigo-900 px-12 py-5 rounded-2xl font-bold text-2xl hover:scale-110 transition-all shadow-2xl">TEKRAR OYNA</button>
+    </div>
+
+    <div id="setup-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 z-10 text-center border-4 border-indigo-100">
+        <h1 class="text-4xl font-extrabold text-indigo-600 mb-6 uppercase tracking-tighter">Adam Asmaca</h1>
+        <div class="space-y-4 mb-8">
+            <input type="text" id="p1-name" placeholder="1. Oyuncu Adı" class="w-full p-4 border-2 border-slate-100 rounded-xl outline-none focus:border-indigo-500 font-bold">
+            <input type="text" id="p2-name" placeholder="2. Oyuncu Adı" class="w-full p-4 border-2 border-slate-100 rounded-xl outline-none focus:border-indigo-500 font-bold">
+        </div>
+        <button onclick="goToCoinFlip()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-all text-xl">OYUNU KUR</button>
+    </div>
+
+    <div id="coin-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 z-10 text-center hidden">
+        <h2 class="text-xl font-bold mb-8 text-slate-600" id="coin-turn-text"></h2>
+        <div class="coin-container">
+            <div id="coin" class="coin">
+                <div class="side heads text-white">YAZI</div>
+                <div class="side tails text-white">TURA</div>
+            </div>
+        </div>
+        <div class="flex gap-4 mt-12">
+            <button id="yazi-btn" onclick="flipCoin('Yazı')" class="flex-1 bg-amber-500 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-all">YAZI</button>
+            <button id="tura-btn" onclick="flipCoin('Tura')" class="flex-1 bg-slate-500 text-white font-bold py-4 rounded-xl shadow-lg active:scale-95 transition-all">TURA</button>
+        </div>
+        <p id="coin-status" class="mt-6 text-indigo-600 font-black text-xl min-h-[30px]"></p>
+    </div>
+
+    <div id="word-entry-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 z-10 text-center hidden">
+        <h2 class="text-xl font-bold mb-2 text-indigo-600" id="setter-text"></h2>
+        <p class="text-xs text-slate-400 mb-6 italic">Harf: +5 Puan | Bilemezsen: -10 Puan</p>
+        <input type="password" id="secret-word-input" placeholder="GİZLİ KELİME" class="w-full p-4 border-2 border-slate-100 rounded-2xl mb-6 text-center uppercase tracking-widest outline-none focus:border-indigo-500 text-2xl font-bold">
+        <button onclick="startMainGame()" class="w-full bg-indigo-600 text-white font-bold py-4 rounded-xl text-xl">BAŞLAT</button>
+    </div>
+
+    <div id="game-screen" class="max-w-5xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col md:flex-row hidden z-10 relative">
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-8 bg-white/95 px-10 py-3 rounded-full shadow-2xl z-50 border border-indigo-50 min-w-[340px] justify-center">
+            <div id="p1-score-area" class="relative flex flex-col items-center">
+                <span id="score1-label" class="text-[10px] font-bold uppercase text-slate-400"></span>
+                <span id="score1-val" class="text-3xl font-black text-indigo-600 leading-none">0</span>
+                <div id="plus5-p1" class="plus-anim text-green-500 font-black">+5</div>
+                <div id="minus10-p1" class="plus-anim text-red-500 font-black">-10</div>
+            </div>
+            <div class="h-8 w-px bg-slate-200"></div>
+            <div class="text-xs font-bold text-slate-300">500 HEDEF</div>
+            <div id="p2-score-area" class="relative flex flex-col items-center">
+                <span id="score2-label" class="text-[10px] font-bold uppercase text-slate-400"></span>
+                <span id="score2-val" class="text-3xl font-black text-indigo-600 leading-none">0</span>
+                <div id="plus5-p2" class="plus-anim text-green-500 font-black">+5</div>
+                <div id="minus10-p2" class="plus-anim text-red-500 font-black">-10</div>
+            </div>
+        </div>
+
+        <div class="md:w-5/12 bg-indigo-600 p-12 flex flex-col items-center justify-center text-white pt-28">
+            <p id="guesser-info" class="mb-6 text-indigo-200 font-bold uppercase tracking-widest text-sm"></p>
+            <div id="hangman-visual" class="w-full max-w-[240px] aspect-square relative mb-8">
+                <svg viewBox="0 0 200 250" class="w-full h-full stroke-white stroke-[5] fill-none stroke-round">
+                    <path d="M20 230 L180 230 M50 230 L50 20 L150 20 L150 50" class="stroke-indigo-400" />
+                    <circle id="hang-0" cx="150" cy="70" r="20" class="opacity-0 transition-opacity duration-500" />
+                    <path id="hang-1" d="M150 90 L150 170" class="opacity-0 transition-opacity duration-500" />
+                    <path id="hang-2" d="M150 110 L120 140" class="opacity-0 transition-opacity duration-500" />
+                    <path id="hang-3" d="M150 110 L180 140" class="opacity-0 transition-opacity duration-500" />
+                    <path id="hang-4" d="M150 170 L120 210" class="opacity-0 transition-opacity duration-500" />
+                    <path id="hang-5" d="M150 170 L180 210" class="opacity-0 transition-opacity duration-500" />
+                </svg>
+            </div>
+            <div class="text-center">
+                <p class="text-indigo-200 text-xs uppercase font-bold mb-1">Kalan Hak</p>
+                <span id="lives" class="text-6xl font-black text-yellow-400 tracking-tighter">6</span>
+            </div>
+        </div>
+
+        <div class="md:w-7/12 p-10 flex flex-col justify-between bg-white pt-28">
+            <div id="word-display" class="flex flex-wrap justify-center gap-3 mb-12"></div>
+            <div id="keyboard" class="grid grid-cols-7 gap-2 mb-8"></div>
+            <div class="text-center">
+                <button onclick="location.reload()" class="text-slate-300 text-[10px] hover:text-red-500 transition-colors font-bold uppercase tracking-widest">Sıfırla</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
